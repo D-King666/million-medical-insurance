@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <title>投保落地页</title>
+    <style>
+      :root {
+        --orange: #e85a28;
+        --orange-btn: #ff8c31;
+        --card-lavender: #ebebff;
+        --text: #374151;
+        --text-muted: #6b7280;
+        --text-soft: #9ca3af;
+        --link: #2563eb;
+        --page-max: 420px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        color: var(--text);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        background: #fff;
+      }
+
+      .page {
+        max-width: var(--page-max);
+        margin: 0 auto;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* —— 头图 —— */
+      .hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: 0 0 16px 16px;
+        min-height: 46vh;
+        display: flex;
+        flex-direction: column;
+        background: linear-gradient(105deg, #ffe4cc 0%, #ffecd8 28%, #f3ecff 62%, #e8ecff 100%);
+      }
+
+      .hero__deco {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.22;
+        color: #c4b5fd;
+      }
+
+      .hero__deco svg {
+        position: absolute;
+      }
+
+      .hero__deco .i-heart {
+        top: 12%;
+        right: 8%;
+        width: 72px;
+        height: 72px;
+      }
+
+      .hero__deco .i-pulse {
+        bottom: 28%;
+        left: 4%;
+        width: 96px;
+        height: 48px;
+      }
+
+      .hero__deco .i-cross {
+        top: 38%;
+        left: 12%;
+        width: 40px;
+        height: 40px;
+        opacity: 0.7;
+      }
+
+      .hero__body {
+        position: relative;
+        z-index: 1;
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        padding: 24px 16px 20px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .hero__title {
+        font-size: clamp(28px, 8vw, 34px);
+        font-weight: 800;
+        font-style: italic;
+        letter-spacing: -0.02em;
+        color: var(--orange);
+        line-height: 1.2;
+        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+      }
+
+      .hero__sub {
+        margin-top: 12px;
+        font-size: 13px;
+        color: #4b5563;
+        max-width: 20em;
+      }
+
+      .hero__strip {
+        margin-top: auto;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        padding: 14px 8px 16px;
+        background: #fff;
+        border-radius: 14px;
+        box-shadow: 0 6px 28px rgba(15, 23, 42, 0.08);
+      }
+
+      .hero__cell {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 0 4px;
+        position: relative;
+      }
+
+      .hero__cell:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: 18%;
+        bottom: 18%;
+        border-right: 1px dashed #e5e7eb;
+      }
+
+      .hero__tick {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        margin-bottom: 8px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(180deg, #ff9a4a, #ff7a1a);
+        color: #fff;
+      }
+
+      .hero__tick svg {
+        width: 12px;
+        height: 12px;
+      }
+
+      .hero__cell strong {
+        font-size: 12px;
+        font-weight: 700;
+        color: #374151;
+      }
+
+      .hero__cell span:last-child {
+        margin-top: 4px;
+        font-size: 10px;
+        color: var(--text-soft);
+        line-height: 1.4;
+      }
+
+      /* —— 卡片图 —— */
+      .card-slot {
+        margin: -48px 16px 0;
+        position: relative;
+        z-index: 1;
+        min-height: 160px;
+        border-radius: 16px;
+        background: var(--card-lavender);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+      }
+
+      /* —— 提单 —— */
+      .order {
+        flex: 1;
+        margin-top: 16px;
+        padding: 20px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+        background: #fff;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .order__field {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: #f3f4f6;
+        border: 1px solid transparent;
+      }
+
+      .order__field:focus-within {
+        border-color: var(--orange-btn);
+        background: #fff;
+      }
+
+      .order__field svg {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+        opacity: 0.55;
+      }
+
+      .order__tel {
+        flex: 1;
+        border: 0;
+        background: transparent;
+        font-size: 16px;
+        outline: none;
+      }
+
+      .order__tel::placeholder {
+        color: var(--text-soft);
+      }
+
+      .order__btn {
+        width: 100%;
+        padding: 16px 24px;
+        border: 0;
+        border-radius: 999px;
+        font-size: 17px;
+        font-weight: 600;
+        color: #fff;
+        cursor: pointer;
+        background: linear-gradient(180deg, #ff9a4a, var(--orange-btn));
+        box-shadow: 0 8px 20px rgba(255, 140, 49, 0.45);
+      }
+
+      .order__btn:active {
+        transform: scale(0.99);
+        opacity: 0.96;
+      }
+
+      .order__stat {
+        text-align: center;
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+
+      .order__stat b {
+        color: #c2410c;
+        font-weight: 700;
+      }
+
+      .order__legal {
+        margin-top: auto;
+        padding-top: 8px;
+        text-align: center;
+        font-size: 11px;
+        color: var(--text-soft);
+        line-height: 1.65;
+      }
+
+      .order__legal a {
+        color: var(--link);
+        text-decoration: none;
+      }
+
+      .order__legal a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="hero" aria-label="头图">
+        <div class="hero__deco" aria-hidden="true">
+          <svg class="i-heart" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M32 54C32 54 8 38 8 22a12 12 0 0 1 24 0 12 12 0 0 1 24 0c0 16-24 32-24 32z" />
+            <path d="M26 22h12M32 16v12" stroke-linecap="round" />
+          </svg>
+          <svg class="i-pulse" viewBox="0 0 120 48" fill="none" stroke="currentColor" stroke-width="1.25">
+            <path d="M4 28h12l6-18 10 32 8-28 10 22h16" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <svg class="i-cross" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="20" cy="20" r="14" />
+            <path d="M20 12v16M12 20h16" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="hero__body">
+          <h1 class="hero__title">600万医疗保障</h1>
+          <p class="hero__sub">只需一张保单&nbsp;&nbsp;覆盖大小疾病保障</p>
+          <div class="hero__strip">
+            <div class="hero__cell">
+              <span class="hero__tick" aria-hidden="true">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 6l3 3 5-6" />
+                </svg>
+              </span>
+              <strong>报销比例高</strong>
+              <span>最高100%赔付</span>
+            </div>
+            <div class="hero__cell">
+              <span class="hero__tick" aria-hidden="true">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 6l3 3 5-6" />
+                </svg>
+              </span>
+              <strong>带病也能投</strong>
+              <span>慢病/结节都可投</span>
+            </div>
+            <div class="hero__cell">
+              <span class="hero__tick" aria-hidden="true">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 6l3 3 5-6" />
+                </svg>
+              </span>
+              <strong>保障范围广</strong>
+              <span>大病小病都可保</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="card-slot" aria-label="卡片图"></section>
+
+      <section class="order" aria-label="提单">
+        <label class="order__field">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+            <line x1="12" y1="18" x2="12.01" y2="18" />
+          </svg>
+          <input class="order__tel" type="tel" inputmode="numeric" maxlength="11" placeholder="请输入手机号" autocomplete="tel" />
+        </label>
+        <button type="button" class="order__btn">点此完善</button>
+        <p class="order__stat">山西省-临汾市 <b>166,807</b> 位用户已投保同类产品</p>
+        <p class="order__legal">您已进入投保流程，页面操作将被记录，请仔细阅读<a href="#">《客户告知书》</a></p>
+      </section>
+    </div>
+  </body>
+</html>

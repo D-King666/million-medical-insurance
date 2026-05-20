@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <title>百万医疗险 · 医保报销说明</title>
+    <style>
+      :root {
+        --pink: #f472b6;
+        --pink-deep: #ec4899;
+        --pink-bg: #fce7f3;
+        --pink-bar: #fbcfe8;
+        --green: #22c55e;
+        --green-soft: #dcfce7;
+        --green-line: #86efac;
+        --orange: #ff7a00;
+        --orange-hover: #ff8f26;
+        --blue-tag: #3b82f6;
+        --text: #1f2937;
+        --text-muted: #6b7280;
+        --card: #ffffff;
+        --shadow: 0 12px 40px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23, 42, 0.06);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        color: var(--text);
+        line-height: 1.45;
+        -webkit-font-smoothing: antialiased;
+        min-height: 100vh;
+        padding: 16px 14px 28px;
+      }
+
+      .scene {
+        max-width: 402px;
+        margin: 0 auto;
+        position: relative;
+      }
+
+      /* 夜间城市虚化背景 */
+      .city-bg {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        background: linear-gradient(180deg, #0c1929 0%, #152238 35%, #1a2d44 100%);
+        overflow: hidden;
+      }
+
+      .city-bg::before {
+        content: "";
+        position: absolute;
+        inset: -20%;
+        background:
+          radial-gradient(ellipse 120% 80% at 50% 100%, rgba(56, 189, 248, 0.15) 0%, transparent 55%),
+          linear-gradient(90deg, transparent 0%, rgba(251, 113, 133, 0.08) 50%, transparent 100%);
+        filter: blur(0);
+      }
+
+      .city-silhouette {
+        position: absolute;
+        bottom: 0;
+        left: -10%;
+        right: -10%;
+        height: 42vh;
+        min-height: 220px;
+        background: repeating-linear-gradient(
+            90deg,
+            rgba(30, 58, 95, 0.45) 0px,
+            rgba(30, 58, 95, 0.45) 14px,
+            transparent 14px,
+            transparent 22px
+          ),
+          linear-gradient(0deg, rgba(15, 23, 42, 0.92) 0%, rgba(30, 41, 59, 0.5) 100%);
+        mask-image: linear-gradient(to top, black 55%, transparent 100%);
+        -webkit-mask-image: linear-gradient(to top, black 55%, transparent 100%);
+        filter: blur(1.2px);
+        opacity: 0.85;
+      }
+
+      .city-windows {
+        position: absolute;
+        bottom: 8%;
+        left: 0;
+        right: 0;
+        height: 35vh;
+        background-image: radial-gradient(rgba(254, 243, 199, 0.35) 1px, transparent 1px);
+        background-size: 8px 14px;
+        opacity: 0.25;
+        pointer-events: none;
+        filter: blur(0.5px);
+      }
+
+      .poster {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .card {
+        background: var(--card);
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(255, 255, 255, 0.65);
+      }
+
+      .card--top {
+        padding: 16px 14px 14px;
+        border: 2px solid rgba(244, 114, 182, 0.35);
+      }
+
+      .headline {
+        text-align: center;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1.55;
+        margin-bottom: 14px;
+        letter-spacing: 0.02em;
+      }
+
+      .headline .hl-pink {
+        color: var(--pink-deep);
+        font-weight: 800;
+      }
+
+      /* 漏斗整体 */
+      .funnel-wrap {
+        position: relative;
+        margin: 0 auto 12px;
+        width: 100%;
+        max-width: 360px;
+      }
+
+      .funnel-svg {
+        width: 100%;
+        height: auto;
+        display: block;
+        filter: drop-shadow(0 2px 8px rgba(236, 72, 153, 0.08));
+      }
+
+      .funnel-note {
+        position: absolute;
+        right: 0;
+        bottom: 14%;
+        max-width: 52%;
+        font-size: 10px;
+        color: var(--text-muted);
+        line-height: 1.5;
+        text-align: left;
+        padding: 8px 10px;
+        background: rgba(255, 255, 255, 0.92);
+        border-radius: 8px;
+        border: 1px solid #fce7f3;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      }
+
+      .funnel-note strong {
+        display: block;
+        color: var(--pink-deep);
+        font-size: 11px;
+        margin-bottom: 4px;
+      }
+
+      .charts-row {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 8px;
+        padding: 4px 2px 0;
+      }
+
+      .chart-left {
+        flex: 0 0 42%;
+        aspect-ratio: 1;
+        max-width: 150px;
+        border-radius: 50%;
+        border: 3px solid var(--pink-deep);
+        background: linear-gradient(165deg, #fff5fb 0%, #fce7f3 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 10px 8px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      }
+
+      .chart-left .t1 {
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--pink-deep);
+        line-height: 1.35;
+      }
+
+      .chart-left .t2 {
+        font-size: 11px;
+        font-weight: 800;
+        color: #be185d;
+        margin-top: 4px;
+        line-height: 1.3;
+      }
+
+      .chart-right-wrap {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        padding-bottom: 8px;
+      }
+
+      .pie-svg {
+        width: 120px;
+        height: 120px;
+      }
+
+      .callout-2 {
+        position: absolute;
+        top: -2px;
+        right: 4px;
+        background: linear-gradient(135deg, #fb7185, #ec4899);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 800;
+        padding: 6px 10px;
+        border-radius: 999px;
+        box-shadow: 0 4px 14px rgba(236, 72, 153, 0.45);
+        transform: rotate(-6deg);
+      }
+
+      .callout-2::after {
+        content: "";
+        position: absolute;
+        left: 18px;
+        bottom: -8px;
+        border: 7px solid transparent;
+        border-top-color: #ec4899;
+      }
+
+      .tag-blue {
+        margin-top: 6px;
+        background: linear-gradient(180deg, #60a5fa, #3b82f6);
+        color: #fff;
+        font-size: 10px;
+        font-weight: 700;
+        padding: 5px 10px;
+        border-radius: 6px;
+        text-align: center;
+        line-height: 1.35;
+        max-width: 100%;
+        box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35);
+      }
+
+      .pie-legend {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-top: 8px;
+        font-size: 10px;
+        width: 100%;
+        padding-left: 4px;
+      }
+
+      .pie-legend span {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 2px;
+        flex-shrink: 0;
+      }
+
+      .footnote {
+        font-size: 9px;
+        color: #9ca3af;
+        line-height: 1.45;
+        margin-top: 10px;
+        padding: 0 4px;
+      }
+
+      .card--cta {
+        padding: 20px 16px 18px;
+      }
+
+      .cta-title {
+        text-align: center;
+        font-size: 20px;
+        font-weight: 800;
+        color: var(--text);
+        letter-spacing: 0.02em;
+        margin-bottom: 8px;
+      }
+
+      .cta-sub {
+        text-align: center;
+        font-size: 13px;
+        color: var(--text-muted);
+        font-weight: 600;
+        margin-bottom: 16px;
+      }
+
+      .benefit-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 0;
+        border: 1px solid #f3f4f6;
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 16px;
+        background: #fafafa;
+      }
+
+      .benefit-cell {
+        padding: 12px 8px;
+        text-align: center;
+        border-right: 1px dashed #e5e7eb;
+      }
+
+      .benefit-cell:last-child {
+        border-right: none;
+      }
+
+      .benefit-cell .b1 {
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--text);
+        margin-bottom: 6px;
+        line-height: 1.25;
+      }
+
+      .benefit-cell .b2 {
+        font-size: 11px;
+        color: var(--text-muted);
+        font-weight: 600;
+        line-height: 1.35;
+      }
+
+      .cta-btn {
+        display: block;
+        width: 100%;
+        border: none;
+        border-radius: 14px;
+        padding: 15px 20px;
+        font-size: 17px;
+        font-weight: 800;
+        color: #fff;
+        cursor: pointer;
+        background: linear-gradient(180deg, var(--orange-hover) 0%, var(--orange) 45%, #ea580c 100%);
+        box-shadow: 0 6px 20px rgba(234, 88, 12, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        letter-spacing: 0.04em;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .cta-btn:active {
+        transform: scale(0.98);
+      }
+
+      @media (min-width: 400px) {
+        .headline {
+          font-size: 16px;
+        }
+        .chart-left .t1 {
+          font-size: 11px;
+        }
+        .chart-left .t2 {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="city-bg" aria-hidden="true">
+      <div class="city-silhouette"></div>
+      <div class="city-windows"></div>
+    </div>
+
+    <div class="scene poster">
+      <!-- 上：医保报销漏斗 -->
+      <section class="card card--top">
+        <h1 class="headline">一旦生病<span class="hl-pink">红色部分</span>医保均无法报销</h1>
+
+        <div class="funnel-wrap">
+          <svg class="funnel-svg" viewBox="0 0 360 320" xmlns="http://www.w3.org/2000/svg" aria-label="医保报销范围示意图">
+            <defs>
+              <linearGradient id="pinkTop" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#fbcfe8" />
+                <stop offset="100%" stop-color="#f9a8d4" />
+              </linearGradient>
+              <linearGradient id="pinkBot" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#fda4af" />
+                <stop offset="100%" stop-color="#fb7185" />
+              </linearGradient>
+              <linearGradient id="greenSide" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#bbf7d0" />
+                <stop offset="100%" stop-color="#86efac" />
+              </linearGradient>
+              <linearGradient id="pinkSide" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#fbcfe8" />
+                <stop offset="100%" stop-color="#f472b6" />
+              </linearGradient>
+            </defs>
+
+            <!-- 外框漏斗线 -->
+            <path d="M20 8 L340 8 L280 300 L80 300 Z" fill="none" stroke="#e5e7eb" stroke-width="1.2" />
+
+            <!-- 顶：封顶线区 -->
+            <path d="M24 12 L336 12 L328 72 L32 72 Z" fill="url(#pinkTop)" stroke="#f472b6" stroke-width="0.8" opacity="0.95" />
+            <text x="180" y="38" text-anchor="middle" fill="#9d174d" font-size="12" font-weight="700">超出封顶线，无法报销</text>
+            <text x="180" y="56" text-anchor="middle" fill="#831843" font-size="9.5" font-weight="600">各地封顶线，20万-30万不等</text>
+
+            <!-- 中线 -->
+            <line x1="32" y1="76" x2="328" y2="76" stroke="#d1d5db" stroke-dasharray="4 3" />
+
+            <!-- 中：左绿 -->
+            <path d="M32 80 L120 80 L108 220 L52 220 Z" fill="url(#greenSide)" opacity="0.92" stroke="#22c55e" stroke-width="0.6" />
+            <text x="76" y="100" text-anchor="middle" fill="#14532d" font-size="10" font-weight="800">报销比例线</text>
+            <text x="76" y="118" text-anchor="middle" fill="#166534" font-size="8.2" font-weight="600">
+              <tspan x="76" dy="0">部分报销 部分自费(乙类)</tspan>
+              <tspan x="76" dy="11">根据社保类型 一般自付比例</tspan>
+              <tspan x="76" dy="11">10%-40%</tspan>
+            </text>
+
+            <!-- 中：心白 -->
+            <path d="M124 80 L236 80 L224 220 L136 220 Z" fill="#ffffff" stroke="#e5e7eb" stroke-width="0.8" />
+            <text x="180" y="128" text-anchor="middle" fill="#111827" font-size="11" font-weight="800">医院 (甲类) 100% 报销</text>
+            <text x="180" y="148" text-anchor="middle" fill="#4b5563" font-size="8.3" font-weight="600">
+              <tspan x="180" dy="0">乘以报销比例后，即为</tspan>
+              <tspan x="180" dy="11">统筹账户报销额度</tspan>
+            </text>
+
+            <!-- 中：右粉 -->
+            <path d="M240 80 L328 80 L308 220 L232 220 Z" fill="url(#pinkSide)" opacity="0.9" stroke="#ec4899" stroke-width="0.6" />
+            <text x="282" y="100" text-anchor="middle" fill="#831843" font-size="10" font-weight="800">医保目录线</text>
+            <text x="282" y="118" text-anchor="middle" fill="#831843" font-size="8" font-weight="600">
+              <tspan x="282" dy="0">无法报销 (丙类)</tspan>
+              <tspan x="282" dy="10">价格较高的药，包括抗癌</tspan>
+              <tspan x="282" dy="10">进口药，新药等。完全自费</tspan>
+            </text>
+
+            <!-- 分隔 -->
+            <line x1="52" y1="224" x2="308" y2="224" stroke="#d1d5db" stroke-dasharray="4 3" />
+
+            <!-- 底：起付线区 -->
+            <path d="M52 228 L308 228 L280 292 L80 292 Z" fill="url(#pinkBot)" stroke="#fb7185" stroke-width="0.8" />
+            <text x="180" y="256" text-anchor="middle" fill="#7f1d1d" font-size="11.5" font-weight="800">各地起付线 低于起付线 无法报销</text>
+
+            <!-- 左右竖虚线装饰 -->
+            <line x1="52" y1="80" x2="52" y2="220" stroke="#22c55e" stroke-width="1.2" stroke-dasharray="3 4" opacity="0.7" />
+            <line x1="308" y1="80" x2="308" y2="220" stroke="#ec4899" stroke-width="1.2" stroke-dasharray="3 4" opacity="0.65" />
+          </svg>
+
+          <div class="funnel-note">
+            <strong>起付线以下</strong>
+            门诊：按年累计，通常需超过800元。<br />
+            住院：按次计算，通常需超过1000元。各地政策及医院等级不同，多为500-1800元。
+          </div>
+        </div>
+
+        <div class="charts-row">
+          <div class="chart-left">
+            <div class="t1">医保目录外药品 丙类<br />合计</div>
+            <div class="t2">15 余万种</div>
+          </div>
+          <div class="chart-right-wrap">
+            <div class="callout-2" aria-hidden="true">2%</div>
+            <svg class="pie-svg" viewBox="0 0 100 100" aria-label="目录内药品占比">
+              <!-- 98% 目录外示意环 -->
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#fce7f3" stroke-width="18" />
+              <!-- 2% 弧长 ≈ 4.78（r=38 时周长约 238.76） -->
+              <circle
+                cx="50"
+                cy="50"
+                r="38"
+                fill="none"
+                stroke="#f472b6"
+                stroke-width="18"
+                stroke-dasharray="4.78 234"
+                stroke-dashoffset="0"
+                transform="rotate(-90 50 50)"
+              />
+              <circle cx="50" cy="50" r="24" fill="#fff" stroke="#f3f4f6" stroke-width="1" />
+            </svg>
+            <div class="tag-blue">社保内药品，仅占比 2%</div>
+            <div class="pie-legend">
+              <span><i class="dot" style="background: #34d399"></i><b>甲类</b> 639 种</span>
+              <span><i class="dot" style="background: #60a5fa"></i><b>乙类</b> 2520 种</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="footnote">*以上数据来自《国家基本医疗保险、工伤保险和生育保险药品目录》</p>
+      </section>
+
+      <!-- 下：产品卖点 -->
+      <section class="card card--cta">
+        <h2 class="cta-title">百万医疗险 · 600万保障</h2>
+        <p class="cta-sub">带病可投，大病小病意外都能保</p>
+        <div class="benefit-grid">
+          <div class="benefit-cell">
+            <div class="b1">100%报销</div>
+            <div class="b2">责任内</div>
+          </div>
+          <div class="benefit-cell">
+            <div class="b1">120种大病</div>
+            <div class="b2">肝癌、乳腺癌</div>
+          </div>
+          <div class="benefit-cell">
+            <div class="b1">172种药品</div>
+            <div class="b2">靶向药、免疫药</div>
+          </div>
+        </div>
+        <button type="button" class="cta-btn">点击查看保障</button>
+      </section>
+    </div>
+  </body>
+</html>

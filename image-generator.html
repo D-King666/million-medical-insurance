@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>页面图片生成器</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        color: #1f2937;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        background: #eef1f6;
+        padding: 20px 16px 48px;
+      }
+
+      .tool-header {
+        max-width: 1400px;
+        margin: 0 auto 20px;
+      }
+
+      .tool-header h1 {
+        font-size: 22px;
+        font-weight: 800;
+        color: #111827;
+        margin-bottom: 6px;
+      }
+
+      .tool-header p {
+        font-size: 13px;
+        color: #6b7280;
+      }
+
+      .gen-grid {
+        max-width: 1400px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      @media (max-width: 1200px) {
+        .gen-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 720px) {
+        .gen-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 480px) {
+        .gen-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .gen-card {
+        background: #fff;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      }
+
+      .gen-card__label {
+        text-align: center;
+        font-size: 14px;
+        font-weight: 700;
+        color: #374151;
+        padding: 10px 8px 8px;
+        border-bottom: 1px solid #f3f4f6;
+      }
+
+      .gen-preview-wrap {
+        padding: 10px;
+        background: #f9fafb;
+        border-bottom: 1px solid #f3f4f6;
+      }
+
+      .gen-preview {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 375 / 667;
+        margin: 0 auto;
+        overflow: hidden;
+        border-radius: 8px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+        background: #f8f8f8;
+      }
+
+      .gen-preview__inner {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 375px;
+        height: 667px;
+        transform-origin: top left;
+        transform: scale(var(--preview-scale, 0.55));
+      }
+
+      .gen-editor {
+        padding: 12px 10px 14px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .gen-editor__title {
+        font-size: 12px;
+        font-weight: 700;
+        color: #374151;
+      }
+
+      .gen-field {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .gen-field label {
+        font-size: 10px;
+        color: #9ca3af;
+        font-weight: 600;
+      }
+
+      .gen-field input,
+      .gen-field textarea {
+        width: 100%;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        padding: 6px 8px;
+        font-size: 11px;
+        font-family: inherit;
+        color: #111;
+        background: #fafafa;
+        resize: vertical;
+        min-height: 32px;
+      }
+
+      .gen-field textarea {
+        min-height: 56px;
+        line-height: 1.45;
+      }
+
+      .gen-field input:focus,
+      .gen-field textarea:focus {
+        outline: none;
+        border-color: #8b5cf6;
+        background: #fff;
+        box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.15);
+      }
+
+      .gen-apply-btn {
+        margin-top: 4px;
+        width: 100%;
+        border: none;
+        border-radius: 999px;
+        padding: 10px 12px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #fff;
+        cursor: pointer;
+        background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 55%, #6d28d9 100%);
+        box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35);
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .gen-apply-btn:active {
+        transform: scale(0.98);
+        opacity: 0.95;
+      }
+
+      .gen-apply-btn.is-flash {
+        animation: btn-flash 0.45s ease;
+      }
+
+      @keyframes btn-flash {
+        0% {
+          box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.5);
+        }
+        100% {
+          box-shadow: 0 0 0 10px rgba(124, 58, 237, 0);
+        }
+      }
+
+      /* —— 模板共用：底图 + 遮罩 —— */
+      .tpl-scene {
+        position: relative;
+        width: 375px;
+        height: 667px;
+        overflow: hidden;
+        background: #f5f5f5;
+      }
+
+      .tpl-scene__bg {
+        display: block;
+        width: 100%;
+        height: auto;
+        pointer-events: none;
+        user-select: none;
+      }
+
+      .tpl-scene__dim {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.52);
+        pointer-events: none;
+      }
+
+      /* —— 弹窗基础（高度与图2对齐，由 JS 写入 --tpl-sheet-h）—— */
+      .tpl-sheet {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: #fff;
+        border-radius: 18px 18px 0 0;
+        padding: 18px 16px 20px;
+        box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.1);
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        overflow: hidden;
+      }
+
+      .tpl-sheet.is-height-synced {
+        height: var(--tpl-sheet-h, auto);
+      }
+
+      .tpl-sheet__main {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .tpl-sheet__foot {
+        flex-shrink: 0;
+        margin-top: auto;
+      }
+
+      .tpl-sheet__body {
+        font-size: 11px;
+        color: #555;
+        line-height: 1.55;
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        margin-bottom: 0;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .tpl-sheet__title {
+        font-size: 18px;
+        font-weight: 800;
+        color: #111;
+        margin-bottom: 10px;
+      }
+
+      .tpl-sheet__desc {
+        font-size: 13px;
+        color: #333;
+        line-height: 1.6;
+        margin-bottom: 5px;
+      }
+
+      .tpl-sheet__price {
+        font-size: 12px;
+        color: #888;
+        margin-bottom: 12px;
+      }
+
+      .tpl-sheet__agree {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        font-size: 10px;
+        color: #666;
+        line-height: 1.5;
+        margin-bottom: 14px;
+      }
+
+      .tpl-dot {
+        flex-shrink: 0;
+        width: 14px;
+        height: 14px;
+        border: 1.5px solid #ccc;
+        border-radius: 50%;
+        margin-top: 1px;
+      }
+
+      .tpl-link {
+        color: #2b7fe8;
+      }
+
+      .tpl-cta {
+        display: block;
+        width: 100%;
+        border: none;
+        border-radius: 999px;
+        padding: 13px 16px;
+        font-size: 15px;
+        font-weight: 800;
+        color: #fff;
+        background: linear-gradient(180deg, #ff9a4a, #ff7a2f 50%, #f5651e);
+        box-shadow: 0 4px 14px rgba(255, 122, 47, 0.4);
+        text-align: center;
+        letter-spacing: 0.03em;
+      }
+
+      .tpl-dismiss {
+        display: block;
+        width: 100%;
+        margin-top: 10px;
+        font-size: 12px;
+        color: #aaa;
+        text-align: center;
+        background: none;
+        border: none;
+      }
+
+      .tpl-sheet--bar .tpl-sheet__bar {
+        flex-shrink: 0;
+        margin: -18px -16px 12px;
+        padding: 10px 12px;
+        background: #f0f0f0;
+        border-radius: 18px 18px 0 0;
+        text-align: center;
+        font-size: 12px;
+        font-weight: 700;
+        color: #444;
+      }
+
+      .tpl-sheet--bar .tpl-sheet__main {
+        margin-top: 0;
+      }
+
+      /* —— 图6 独立页 —— */
+      .tpl-page6 {
+        width: 375px;
+        height: 667px;
+        background: #f5f5f5;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .tpl-page6__hero {
+        padding: 28px 20px 32px;
+        background: linear-gradient(135deg, #ff8c42 0%, #ff6b1a 50%, #f04e10 100%);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .tpl-page6__hero-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.25);
+        display: grid;
+        place-items: center;
+        font-size: 14px;
+        font-weight: 900;
+        flex-shrink: 0;
+      }
+
+      .tpl-page6__hero-title {
+        font-size: 18px;
+        font-weight: 800;
+        line-height: 1.35;
+      }
+
+      .tpl-page6__card {
+        margin: -16px 16px 0;
+        background: #fff;
+        border-radius: 12px;
+        padding: 16px 14px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        position: relative;
+        flex: 1;
+      }
+
+      .tpl-page6__stamp {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 52px;
+        height: 52px;
+        border: 2px solid #fde68a;
+        border-radius: 50%;
+        color: #f59e0b;
+        font-size: 9px;
+        font-weight: 800;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        line-height: 1.2;
+        transform: rotate(-12deg);
+        opacity: 0.85;
+      }
+
+      .tpl-page6__product {
+        font-size: 15px;
+        font-weight: 800;
+        color: #111;
+        margin-bottom: 14px;
+        padding-right: 48px;
+      }
+
+      .tpl-page6__row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding: 8px 0;
+        border-bottom: 1px solid #f3f4f6;
+        font-size: 12px;
+      }
+
+      .tpl-page6__row:last-of-type {
+        border-bottom: none;
+      }
+
+      .tpl-page6__row dt {
+        color: #9ca3af;
+        font-weight: 500;
+      }
+
+      .tpl-page6__row dd {
+        color: #111;
+        font-weight: 600;
+        text-align: right;
+        max-width: 58%;
+      }
+
+      .tpl-page6__link {
+        display: inline-block;
+        margin-top: 12px;
+        font-size: 12px;
+        color: #2563eb;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="tool-header">
+      <h1>6 个页面模板 · 图片生成器</h1>
+      <p>图 1～5 为同一底图 + 不同弹窗样式；图 6 为独立页面。在下方输入文案后点击「点此替换文案」即可更新预览。</p>
+    </header>
+
+    <div class="gen-grid" id="genGrid"></div>
+
+    <script>
+      (function () {
+        var BG_SRC = "assets/upgrade-page-bg.png";
+
+        var TEMPLATES = [
+          {
+            id: 1,
+            label: "图1",
+            hint: "基础弹窗",
+            fields: [
+              { key: "body", label: "说明正文", type: "textarea", default: "本产品由泰康在线财产保险股份有限公司承保，您已进入投保流程，请仔细阅读保险条款、投保须知等内容。为保障您的权益，我们将会安全记录您的操作。" },
+              { key: "btn", label: "按钮文案", default: "立即领取" },
+            ],
+            render: function (v) {
+              return (
+                '<div class="tpl-scene">' +
+                '<img class="tpl-scene__bg" src="' +
+                BG_SRC +
+                '" alt="" />' +
+                '<div class="tpl-scene__dim"></div>' +
+                '<div class="tpl-sheet">' +
+                '<div class="tpl-sheet__main"><p class="tpl-sheet__body" data-f="body">' +
+                esc(v.body) +
+                "</p></div>" +
+                '<div class="tpl-sheet__foot"><span class="tpl-cta" data-f="btn">' +
+                esc(v.btn) +
+                "</span></div></div></div>"
+              );
+            },
+          },
+          {
+            id: 2,
+            label: "图2",
+            hint: "推荐升级",
+            fields: [
+              { key: "title", label: "标题", default: "推荐升级" },
+              { key: "desc1", label: "说明行1", default: "为您推荐升级版产品：" },
+              { key: "desc2", label: "说明行2", default: "最高保额600万，最高赔付比例100%，理赔门槛降低至0元" },
+              { key: "price", label: "价格说明", default: "首月仅需1.8元/月！次月起590.4元/月" },
+              { key: "agree", label: "勾选说明", type: "textarea", default: "我确认被保险人的健康状况符合投保条件且阅读并同意保险文件|重要协议|支付协议" },
+              { key: "btn", label: "主按钮", default: "同意并立即投保" },
+              { key: "dismiss", label: "次要选项", default: "放弃，降为基础版" },
+            ],
+            render: function (v) {
+              var agreeHtml;
+              if (v.agree.indexOf("|") >= 0) {
+                var parts = v.agree.split("|");
+                agreeHtml =
+                  esc(parts[0]) +
+                  parts
+                    .slice(1)
+                    .map(function (p) {
+                      return '<span style="color:#ccc;margin:0 2px">|</span><span class="tpl-link">' + esc(p) + "</span>";
+                    })
+                    .join("");
+              } else {
+                agreeHtml = esc(v.agree);
+              }
+              return (
+                '<div class="tpl-scene">' +
+                '<img class="tpl-scene__bg" src="' +
+                BG_SRC +
+                '" alt="" />' +
+                '<div class="tpl-scene__dim"></div>' +
+                '<div class="tpl-sheet">' +
+                '<div class="tpl-sheet__main">' +
+                '<h3 class="tpl-sheet__title" data-f="title">' +
+                esc(v.title) +
+                "</h3>" +
+                '<p class="tpl-sheet__desc" data-f="desc1">' +
+                esc(v.desc1) +
+                "</p>" +
+                '<p class="tpl-sheet__desc" data-f="desc2">' +
+                esc(v.desc2) +
+                "</p>" +
+                '<p class="tpl-sheet__price" data-f="price">' +
+                esc(v.price) +
+                "</p>" +
+                '<div class="tpl-sheet__agree"><span class="tpl-dot"></span><span data-f="agree">' +
+                agreeHtml +
+                "</span></div></div>" +
+                '<div class="tpl-sheet__foot">' +
+                '<span class="tpl-cta" data-f="btn">' +
+                esc(v.btn) +
+                "</span>" +
+                '<span class="tpl-dismiss" data-f="dismiss">' +
+                esc(v.dismiss) +
+                "</span></div></div></div>"
+              );
+            },
+          },
+          {
+            id: 3,
+            label: "图3",
+            hint: "免费申领",
+            fields: [
+              { key: "title", label: "标题", default: "免费申领" },
+              { key: "desc", label: "说明文字", type: "textarea", default: "恭喜您获得免费保障资格，点击同意即可立即领取，保障额度最高600万元。" },
+              { key: "tip", label: "勾选提示", default: "我已阅读并同意相关协议" },
+              { key: "btn", label: "主按钮", default: "同意并立即申领" },
+            ],
+            render: function (v) {
+              return (
+                '<div class="tpl-scene">' +
+                '<img class="tpl-scene__bg" src="' +
+                BG_SRC +
+                '" alt="" />' +
+                '<div class="tpl-scene__dim"></div>' +
+                '<div class="tpl-sheet">' +
+                '<div class="tpl-sheet__main">' +
+                '<h3 class="tpl-sheet__title" data-f="title">' +
+                esc(v.title) +
+                "</h3>" +
+                '<p class="tpl-sheet__desc" data-f="desc">' +
+                esc(v.desc) +
+                "</p>" +
+                '<div class="tpl-sheet__agree"><span class="tpl-dot"></span><span data-f="tip">' +
+                esc(v.tip) +
+                "</span></div></div>" +
+                '<div class="tpl-sheet__foot"><span class="tpl-cta" data-f="btn">' +
+                esc(v.btn) +
+                "</span></div></div></div>"
+              );
+            },
+          },
+          {
+            id: 4,
+            label: "图4",
+            hint: "须知弹窗",
+            fields: [
+              { key: "bar", label: "顶栏标题", default: "投保须知" },
+              { key: "body", label: "正文内容", type: "textarea", default: "1. 本产品为百万医疗保险，具体保障范围以保险条款为准。\n2. 投保前请如实告知健康状况，否则可能影响理赔。\n3. 保费将按约定周期自动扣款，请确保账户余额充足。" },
+              { key: "btn", label: "按钮文案", default: "同意并继续" },
+            ],
+            render: function (v) {
+              return (
+                '<div class="tpl-scene">' +
+                '<img class="tpl-scene__bg" src="' +
+                BG_SRC +
+                '" alt="" />' +
+                '<div class="tpl-scene__dim"></div>' +
+                '<div class="tpl-sheet tpl-sheet--bar">' +
+                '<div class="tpl-sheet__bar" data-f="bar">' +
+                esc(v.bar) +
+                "</div>" +
+                '<div class="tpl-sheet__main"><p class="tpl-sheet__body" data-f="body">' +
+                esc(v.body).replace(/\n/g, "<br>") +
+                "</p></div>" +
+                '<div class="tpl-sheet__foot"><span class="tpl-cta" data-f="btn">' +
+                esc(v.btn) +
+                "</span></div></div></div>"
+              );
+            },
+          },
+          {
+            id: 5,
+            label: "图5",
+            hint: "条款说明",
+            fields: [
+              { key: "bar", label: "顶栏标题", default: "责任免除说明" },
+              {
+                key: "body",
+                label: "正文内容",
+                type: "textarea",
+                default:
+                  "本产品由泰康在线财产保险股份有限公司承保。责任免除包括但不限于：既往症、遗传性疾病、美容整形、不孕不育治疗等。具体以保险条款「责任免除」章节为准。",
+              },
+              { key: "btn", label: "按钮文案", default: "同意并立即投保" },
+            ],
+            render: function (v) {
+              return (
+                '<div class="tpl-scene">' +
+                '<img class="tpl-scene__bg" src="' +
+                BG_SRC +
+                '" alt="" />' +
+                '<div class="tpl-scene__dim"></div>' +
+                '<div class="tpl-sheet tpl-sheet--bar">' +
+                '<div class="tpl-sheet__bar" data-f="bar">' +
+                esc(v.bar) +
+                "</div>" +
+                '<div class="tpl-sheet__main"><p class="tpl-sheet__body" data-f="body">' +
+                esc(v.body) +
+                "</p></div>" +
+                '<div class="tpl-sheet__foot"><span class="tpl-cta" data-f="btn">' +
+                esc(v.btn) +
+                "</span></div></div></div>"
+              );
+            },
+          },
+          {
+            id: 6,
+            label: "图6",
+            hint: "独立页面",
+            fields: [
+              { key: "hero", label: "顶部标题", default: "保障已生效" },
+              { key: "product", label: "产品名称", default: "全国普惠保（0免赔）" },
+              { key: "insured", label: "被保人", default: "张**" },
+              { key: "amount", label: "保障金额", default: "600万元" },
+              { key: "effect", label: "生效时间", default: "2025-05-18 00:00" },
+              { key: "period", label: "保障期限", default: "1年" },
+              { key: "link", label: "链接文字", default: "查看保单详情" },
+            ],
+            render: function (v) {
+              return (
+                '<div class="tpl-page6">' +
+                '<div class="tpl-page6__hero">' +
+                '<span class="tpl-page6__hero-icon">✓</span>' +
+                '<h2 class="tpl-page6__hero-title" data-f="hero">' +
+                esc(v.hero) +
+                "</h2>" +
+                "</div>" +
+                '<div class="tpl-page6__card">' +
+                '<div class="tpl-page6__stamp">已<br>生效</div>' +
+                '<div class="tpl-page6__product" data-f="product">' +
+                esc(v.product) +
+                "</div>" +
+                '<dl><div class="tpl-page6__row"><dt>被保人</dt><dd data-f="insured">' +
+                esc(v.insured) +
+                "</dd></div>" +
+                '<div class="tpl-page6__row"><dt>保障金额</dt><dd data-f="amount">' +
+                esc(v.amount) +
+                "</dd></div>" +
+                '<div class="tpl-page6__row"><dt>生效时间</dt><dd data-f="effect">' +
+                esc(v.effect) +
+                "</dd></div>" +
+                '<div class="tpl-page6__row"><dt>保障期限</dt><dd data-f="period">' +
+                esc(v.period) +
+                "</dd></div></dl>" +
+                '<span class="tpl-page6__link" data-f="link">' +
+                esc(v.link) +
+                "</span>" +
+                "</div></div>"
+              );
+            },
+          },
+        ];
+
+        function esc(s) {
+          if (s == null) return "";
+          return String(s)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+        }
+
+        function defaultsOf(tpl) {
+          var o = {};
+          tpl.fields.forEach(function (f) {
+            o[f.key] = f.default;
+          });
+          return o;
+        }
+
+        function readValues(card, tpl) {
+          var o = {};
+          tpl.fields.forEach(function (f) {
+            var el = card.querySelector('[data-input="' + f.key + '"]');
+            o[f.key] = el ? el.value : f.default;
+          });
+          return o;
+        }
+
+        function syncModalHeights() {
+          var sheets = document.querySelectorAll(".tpl-sheet");
+          if (!sheets.length) return;
+
+          sheets.forEach(function (s) {
+            s.classList.remove("is-height-synced");
+          });
+
+          var ref = document.querySelector('.gen-card[data-tpl-id="2"] .tpl-sheet');
+          if (!ref) return;
+
+          var h = ref.offsetHeight;
+          if (h < 1) return;
+
+          document.documentElement.style.setProperty("--tpl-sheet-h", h + "px");
+
+          sheets.forEach(function (s) {
+            s.classList.add("is-height-synced");
+          });
+        }
+
+        function applyValues(card, tpl, values) {
+          tpl.fields.forEach(function (f) {
+            var input = card.querySelector('[data-input="' + f.key + '"]');
+            if (input) input.value = values[f.key] != null ? values[f.key] : f.default;
+          });
+          var preview = card.querySelector(".gen-preview__inner");
+          if (preview) preview.innerHTML = tpl.render(values);
+          if (tpl.id <= 5) {
+            requestAnimationFrame(function () {
+              syncModalHeights();
+            });
+          }
+        }
+
+        function buildCard(tpl) {
+          var card = document.createElement("article");
+          card.className = "gen-card";
+          card.dataset.tplId = String(tpl.id);
+
+          var fieldsHtml = tpl.fields
+            .map(function (f) {
+              var ph = esc(f.default).replace(/"/g, "&quot;");
+              if (f.type === "textarea") {
+                return (
+                  '<div class="gen-field"><label>' +
+                  f.label +
+                  '</label><textarea data-input="' +
+                  f.key +
+                  '" placeholder="' +
+                  ph +
+                  '">' +
+                  esc(f.default) +
+                  "</textarea></div>"
+                );
+              }
+              return (
+                '<div class="gen-field"><label>' +
+                f.label +
+                '</label><input type="text" data-input="' +
+                f.key +
+                '" value="' +
+                ph +
+                '" placeholder="' +
+                ph +
+                '" /></div>'
+              );
+            })
+            .join("");
+
+          card.innerHTML =
+            '<div class="gen-card__label">' +
+            tpl.label +
+            " · " +
+            tpl.hint +
+            "</div>" +
+            '<div class="gen-preview-wrap">' +
+            '<div class="gen-preview">' +
+            '<div class="gen-preview__inner"></div>' +
+            "</div></div>" +
+            '<div class="gen-editor">' +
+            '<p class="gen-editor__title">输入要替换的文字</p>' +
+            fieldsHtml +
+            '<button type="button" class="gen-apply-btn">点此替换文案</button>' +
+            "</div>";
+
+          var values = defaultsOf(tpl);
+          applyValues(card, tpl, values);
+
+          card.querySelector(".gen-apply-btn").addEventListener("click", function () {
+            var v = readValues(card, tpl);
+            applyValues(card, tpl, v);
+            var btn = card.querySelector(".gen-apply-btn");
+            btn.classList.remove("is-flash");
+            void btn.offsetWidth;
+            btn.classList.add("is-flash");
+          });
+
+          return card;
+        }
+
+        function fitPreviews() {
+          document.querySelectorAll(".gen-preview").forEach(function (box) {
+            var w = box.clientWidth;
+            if (w < 1) return;
+            box.style.setProperty("--preview-scale", String(w / 375));
+          });
+        }
+
+        var grid = document.getElementById("genGrid");
+        TEMPLATES.forEach(function (tpl) {
+          grid.appendChild(buildCard(tpl));
+        });
+
+        fitPreviews();
+        requestAnimationFrame(function () {
+          requestAnimationFrame(syncModalHeights);
+        });
+        window.addEventListener("resize", fitPreviews);
+        if (typeof ResizeObserver !== "undefined") {
+          new ResizeObserver(fitPreviews).observe(grid);
+        }
+      })();
+    </script>
+  </body>
+</html>

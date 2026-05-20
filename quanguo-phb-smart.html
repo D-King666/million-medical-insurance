@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <title>智能测评</title>
+    <style id="wxh-eval-css">
+
+      .wxh-eval-page {
+        box-sizing: border-box;
+        max-width: 420px;
+        margin: 0 auto;
+        padding: 16px 14px calc(24px + env(safe-area-inset-bottom, 0px));
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        color: #292524;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 45%, #f8fafc 100%);
+      }
+
+      .wxh-eval-module {
+        box-sizing: border-box;
+        margin-bottom: 18px;
+      }
+
+
+      .wxh-eval-top-banner {
+        width: 100%;
+        margin: 0 0 10px;
+        border-radius: 12px;
+        overflow: hidden;
+        line-height: 0;
+      }
+
+      .wxh-eval-top-banner__img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .wxh-eval-canvas {
+        position: relative;
+        border-radius: 20px;
+        overflow: hidden;
+        background: linear-gradient(165deg, #ffffff 0%, #f0f9ff 42%, #e0f2fe 100%);
+        box-shadow: 0 12px 36px rgba(14, 116, 144, 0.12), 0 4px 12px rgba(15, 23, 42, 0.06);
+      }
+
+      .wxh-eval-canvas-inner {
+        position: relative;
+        z-index: 1;
+        padding: 12px 14px 18px;
+      }
+
+      .wxh-eval-stream-node--tw-shell {
+        margin: 0 0 2px;
+      }
+
+      .wxh-eval-tw-line {
+        margin: 0;
+        padding: 0 2px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #64748b;
+        line-height: 1.4;
+        text-align: left;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: clip;
+      }
+
+      .wxh-eval-tw-part {
+        box-sizing: border-box;
+      }
+
+      .wxh-eval-tw-line__emphasis {
+        color: #0284c7;
+        font-weight: 900;
+      }
+
+      .wxh-eval-tw-caret {
+        display: inline-block;
+        width: 1px;
+        height: 1em;
+        margin-left: 2px;
+        vertical-align: -0.12em;
+        background: #64748b;
+      }
+
+      .wxh-eval-radial {
+        position: relative;
+        width: 100%;
+        margin: 0 auto 4px;
+        padding: 0;
+        overflow: visible;
+      }
+
+      .wxh-eval-radial-stage {
+        position: relative;
+        width: 100%;
+        max-width: 360px;
+        aspect-ratio: 1;
+        min-height: 272px;
+        margin: 0 auto;
+      }
+
+      .wxh-eval-connectors {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      .wxh-eval-conn {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      .wxh-eval-conn-seg {
+        position: absolute;
+        height: 1.2px;
+        background: repeating-linear-gradient(90deg, #94a3b8 0, #94a3b8 4px, transparent 4px, transparent 7.5px);
+        border-radius: 0.6px;
+        transform-origin: 0 50%;
+        pointer-events: none;
+        display: none;
+      }
+
+      .wxh-eval-conn-seg.wxh-is-visible {
+        display: block;
+      }
+
+      .wxh-eval-radial-hub {
+        position: absolute;
+        left: calc(180 * 100% / 360);
+        top: calc(172 * 100% / 360);
+        transform: translate(-50%, -50%);
+        z-index: 3;
+      }
+
+      .wxh-eval-ring-wrap {
+        position: relative;
+        width: 148px;
+        height: 148px;
+        margin: 0;
+        filter: drop-shadow(0 8px 22px rgba(14, 116, 144, 0.22));
+      }
+
+      .wxh-eval-pie-disk {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: conic-gradient(
+          from -143deg,
+          #bae6fd 0deg 70deg,
+          rgba(255, 255, 255, 0.95) 70deg 72deg,
+          #7dd3fc 72deg 142deg,
+          rgba(255, 255, 255, 0.95) 142deg 144deg,
+          #38bdf8 144deg 214deg,
+          rgba(255, 255, 255, 0.95) 214deg 216deg,
+          #0ea5e9 216deg 286deg,
+          rgba(255, 255, 255, 0.95) 286deg 288deg,
+          #0284c7 288deg 358deg,
+          rgba(255, 255, 255, 0.95) 358deg 360deg
+        );
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+      }
+
+      .wxh-eval-pie-sector-marks {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 3;
+      }
+
+      .wxh-eval-pie-mark {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 6px;
+        height: 6px;
+        margin: -3px 0 0 -3px;
+        border-radius: 50%;
+        background: #fff;
+        border: 2px solid #0284c7;
+        box-shadow: 0 1px 3px rgba(2, 132, 199, 0.35);
+      }
+
+      .wxh-eval-pie-mark--1 { transform: rotate(-108deg) translateY(-56px); }
+      .wxh-eval-pie-mark--2 { transform: rotate(-36deg) translateY(-56px); }
+      .wxh-eval-pie-mark--3 { transform: rotate(36deg) translateY(-56px); }
+      .wxh-eval-pie-mark--4 { transform: rotate(108deg) translateY(-56px); }
+      .wxh-eval-pie-mark--5 { transform: rotate(180deg) translateY(-56px); }
+
+      .wxh-eval-pie-center {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 58%;
+        height: 58%;
+        max-width: 96px;
+        max-height: 96px;
+        border-radius: 50%;
+        background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 55%, #e0f2fe 100%);
+        border: 2px solid rgba(255, 255, 255, 0.95);
+        box-shadow: 0 2px 14px rgba(14, 116, 144, 0.14), inset 0 2px 10px rgba(255, 255, 255, 0.9);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 8px 6px;
+        z-index: 4;
+      }
+
+      .wxh-eval-pie-core-label {
+        margin: 0;
+        font-size: 11px;
+        font-weight: 900;
+        color: #0369a1;
+        letter-spacing: 0.06em;
+        line-height: 1.35;
+        max-width: 4.5em;
+      }
+
+      .wxh-eval-dim-pos {
+        position: absolute;
+        z-index: 2;
+        width: 0;
+        height: 0;
+      }
+
+      .wxh-eval-dim-pos--1 { left: calc(82 * 100% / 360); top: calc(102 * 100% / 360); }
+      .wxh-eval-dim-pos--2 { left: calc(285 * 100% / 360); top: calc(102 * 100% / 360); }
+      .wxh-eval-dim-pos--3 { left: calc(180 * 100% / 360); top: calc(298 * 100% / 360); }
+      .wxh-eval-dim-pos--4 { left: calc(288 * 100% / 360); top: calc(262 * 100% / 360); }
+      .wxh-eval-dim-pos--5 { left: calc(75 * 100% / 360); top: calc(262 * 100% / 360); }
+
+      .wxh-eval-dim-inner {
+        position: absolute;
+        left: 0;
+        top: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        width: max-content;
+        max-width: 132px;
+        padding: 0;
+        margin: 0;
+        background: none;
+        border: none;
+        box-shadow: none;
+        text-align: left;
+        writing-mode: horizontal-tb;
+      }
+
+      .wxh-eval-dim-pos--1 .wxh-eval-dim-inner { transform: translate(-100%, -50%); max-width: 128px; }
+      .wxh-eval-dim-pos--2 .wxh-eval-dim-inner { transform: translate(0, -50%); max-width: 128px; }
+      .wxh-eval-dim-pos--3 .wxh-eval-dim-inner { transform: translate(-50%, 0); max-width: 132px; }
+      .wxh-eval-dim-pos--4 .wxh-eval-dim-inner { transform: translate(0, -50%); max-width: 128px; }
+      .wxh-eval-dim-pos--5 .wxh-eval-dim-inner { transform: translate(-100%, -50%); max-width: 128px; }
+
+      .wxh-eval-turn-point {
+        position: absolute;
+        top: 0;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .wxh-eval-turn-point--left {
+        left: 9px;
+        right: auto;
+        transform: translateX(calc(-50% - 20px));
+      }
+
+      .wxh-eval-turn-point--right {
+        right: 9px;
+        left: auto;
+        transform: translateX(calc(50% + 20px));
+      }
+
+      .wxh-eval-dim-copy {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        width: max-content;
+      }
+
+      .wxh-eval-dim-pos--1 .wxh-eval-dim-copy { max-width: 128px; transform: translate(10px, -30px); }
+      .wxh-eval-dim-pos--2 .wxh-eval-dim-copy { max-width: 128px; transform: translate(-10px, -30px); }
+      .wxh-eval-dim-pos--3 .wxh-eval-dim-copy { max-width: 132px; }
+      .wxh-eval-dim-pos--4 .wxh-eval-dim-copy { max-width: 128px; transform: translate(-10px, -20px); }
+      .wxh-eval-dim-pos--5 .wxh-eval-dim-copy { max-width: 128px; transform: translate(10px, -20px); }
+
+      .wxh-eval-dim-head {
+        display: flex;
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 6px;
+      }
+
+      .wxh-eval-checkico {
+        flex-shrink: 0;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: linear-gradient(145deg, #38bdf8, #0284c7);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        font-weight: 900;
+        line-height: 1;
+        box-shadow: 0 2px 6px rgba(2, 132, 199, 0.32);
+      }
+
+      .wxh-eval-spoke-title {
+        margin: 0;
+        font-size: 11px;
+        font-weight: 900;
+        color: #0f172a;
+        line-height: 1.3;
+        letter-spacing: 0.01em;
+      }
+
+      .wxh-eval-spoke-sub {
+        margin: 0;
+        width: 100%;
+        text-align: left;
+        font-size: 10px;
+        font-weight: 600;
+        color: #64748b;
+        line-height: 1.4;
+      }
+
+      .wxh-eval-highlight-card {
+        margin-top: 14px;
+        padding: 10px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.82);
+        border: 1px solid rgba(186, 230, 253, 0.85);
+        box-shadow: 0 2px 10px rgba(14, 116, 144, 0.06);
+      }
+
+      .wxh-eval-highlight-card--2 {
+        margin-top: 8px;
+      }
+
+      .wxh-eval-highlight-card__icon {
+        box-sizing: border-box;
+      }
+
+      .wxh-eval-highlight-card__title {
+        margin: 0 0 4px;
+        font-size: 13px;
+        font-weight: 900;
+        color: #0f172a;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .wxh-eval-highlight-card__body {
+        margin: 0;
+        font-size: 11px;
+        color: #64748b;
+        line-height: 1.6;
+      }
+
+      .wxh-eval-stream-node--foot {
+        margin: 22px 0 0;
+        padding: 0 2px 2px;
+        font-size: 10px;
+        color: #64748b;
+        text-align: center;
+        line-height: 1.55;
+      }
+
+      .wxh-eval-canvas-dots {
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(circle, rgba(56, 189, 248, 0.14) 1px, transparent 1px);
+        background-size: 14px 14px;
+        pointer-events: none;
+        opacity: 0.55;
+        z-index: 0;
+      }
+
+      .wxh-eval-canvas-lines {
+        position: absolute;
+        inset: -40%;
+        background: repeating-linear-gradient(-28deg, transparent, transparent 38px, rgba(148, 163, 184, 0.04) 38px, rgba(148, 163, 184, 0.04) 39px);
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .wxh-eval-radial--dim-stagger .wxh-eval-radial-hub,
+      .wxh-eval-radial--dim-stagger .wxh-eval-dim-pos,
+      .wxh-eval-radial--dim-stagger .wxh-eval-conn {
+        opacity: 0;
+        transition: opacity 0.42s ease;
+      }
+      .wxh-eval-radial--dim-stagger.wxh-dim-reveal-1 .wxh-eval-radial-hub,
+      .wxh-eval-radial--dim-stagger.wxh-dim-reveal-1 .wxh-eval-dim-pos--1,
+      .wxh-eval-radial--dim-stagger.wxh-dim-reveal-1 #wxh-eval-conn-dim-1,
+      .wxh-eval-radial--dim-stagger.wxh-dim-reveal-2 .wxh-eval-radial-hub,
+      .wxh-eval-radial--dim-stagger.wxh-dim-reveal-2 .wxh-eval-dim-pos--1,
+      .wxh-eval-radial--dim-stagger.wxh-dim-reveal-2 .wxh-eval-dim-pos--2,
+      .wxh-eval-radial--dim-stagger.wxh-dim-reveal-2 #wxh-eval-conn-dim-1,
+      .wxh-eval-radial--dim-stagger.wxh-dim-reveal-2 #wxh-eval-conn-dim-2,
+      .wxh-eval-radial--dim-stagger.wxh-dim-reveal-3 .wxh-eval-radial-hub,
+      .wxh-eval-radial--dim-stagger.wxh-dim-reveal-3 .wxh-eval-dim-pos--1,
+      .wxh-eval-radial--dim-stagger.wxh-dim-reveal-3 .wxh-eval-dim-pos--2,
+      .wxh-eval-radial--dim-stagger.wxh-dim-reveal-3 .wxh-eval-dim-pos--4,
+      .wxh-eval-radial--dim-stagger.wxh-dim-reveal-3 #wxh-eval-conn-dim-1,
+      .wxh-eval-radial--dim-stagger.wxh-dim-reveal-3 #wxh-eval-conn-dim-2,
+      .wxh-eval-radial--dim-stagger.wxh-dim-reveal-3 #wxh-eval-conn-dim-4,
+      .wxh-eval-radial--dim-stagger.wxh-dim-reveal-4 .wxh-eval-radial-hub,
+      .wxh-eval-radial--dim-stagger.wxh-dim-reveal-4 .wxh-eval-dim-pos--1,
+      .wxh-eval-radial--dim-stagger.wxh-dim-reveal-4 .wxh-eval-dim-pos--2,
+      .wxh-eval-radial--dim-stagger.wxh-dim-reveal-4 .wxh-eval-dim-pos--4,
+      .wxh-eval-radial--dim-stagger.wxh-dim-reveal-4 .wxh-eval-dim-pos--3,
+      .wxh-eval-radial--dim-stagger.wxh-dim-reveal-4 #wxh-eval-conn-dim-1,
+      .wxh-eval-radial--dim-stagger.wxh-dim-reveal-4 #wxh-eval-conn-dim-2,
+      .wxh-eval-radial--dim-stagger.wxh-dim-reveal-4 #wxh-eval-conn-dim-4,
+      .wxh-eval-radial--dim-stagger.wxh-dim-reveal-4 #wxh-eval-conn-dim-3,
+      .wxh-eval-radial--dim-stagger.wxh-dim-reveal-5 .wxh-eval-radial-hub,
+      .wxh-eval-radial--dim-stagger.wxh-dim-reveal-5 .wxh-eval-dim-pos,
+      .wxh-eval-radial--dim-stagger.wxh-dim-reveal-5 .wxh-eval-conn {
+        opacity: 1;
+      }
+      .wxh-eval-stream--pending .wxh-eval-stream-node--radial,
+      .wxh-eval-stream--revealed:not(.wxh-eval-stream--radial-ready) .wxh-eval-stream-node--radial {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+      .wxh-eval-stream--radial-ready .wxh-eval-stream-node--radial {
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+      }
+      .wxh-eval-highlights-wrap,
+      .wxh-eval-stream-node--foot {
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(12px);
+        transition: opacity 0.48s ease, transform 0.48s ease, visibility 0.48s ease;
+      }
+      .wxh-eval-stream--highlights-ready .wxh-eval-highlights-wrap {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+      }
+      .wxh-eval-highlight-card--2 {
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(10px);
+        transition: opacity 0.48s ease, transform 0.48s ease, visibility 0.48s ease;
+      }
+      .wxh-eval-stream--highlight-2-ready .wxh-eval-highlight-card--2 {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+      }
+      .wxh-eval-stream--foot-ready .wxh-eval-stream-node--foot {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+      }
+      .wxh-eval-tw-caret {
+        animation: wxh-eval-caret-blink 0.9s step-end infinite;
+      }
+      .wxh-eval-tw-caret.wxh-eval-tw-caret--off {
+        display: none;
+      }
+      @keyframes wxh-eval-caret-blink {
+        0%, 49% { opacity: 1; }
+        50%, 100% { opacity: 0; }
+      }
+
+      .wxh-eval-module.wxh-is-reduced-motion .wxh-eval-radial--dim-stagger .wxh-eval-radial-hub,
+      .wxh-eval-module.wxh-is-reduced-motion .wxh-eval-radial--dim-stagger .wxh-eval-dim-pos,
+      .wxh-eval-module.wxh-is-reduced-motion .wxh-eval-radial--dim-stagger .wxh-eval-conn {
+        opacity: 1;
+        transition: none;
+      }
+
+      .wxh-eval-module.wxh-is-reduced-motion.wxh-eval-stream--radial-ready .wxh-eval-stream-node--radial,
+      .wxh-eval-module.wxh-is-reduced-motion.wxh-eval-stream--highlights-ready .wxh-eval-highlights-wrap,
+      .wxh-eval-module.wxh-is-reduced-motion.wxh-eval-stream--highlight-2-ready .wxh-eval-highlight-card--2,
+      .wxh-eval-module.wxh-is-reduced-motion.wxh-eval-stream--foot-ready .wxh-eval-stream-node--foot {
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        transition: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wxh-eval-page">
+      <section class="wxh-eval-module wxh-eval-stream--pending" aria-label="AI智能测评">
+        <header class="wxh-eval-top-banner">
+          <img
+            class="wxh-eval-top-banner__img"
+            src="https://store.sdbao.com/feedAi/top-bg.png"
+            alt="智能测评，AI深度思考，回答优质全面"
+            width="750"
+            height="120"
+            decoding="async"
+          />
+        </header>
+        <div class="wxh-eval-canvas">
+          <div class="wxh-eval-canvas-dots" aria-hidden="true"></div>
+          <div class="wxh-eval-canvas-lines" aria-hidden="true"></div>
+          <div class="wxh-eval-canvas-inner">
+            <div class="wxh-eval-stream-node wxh-eval-stream-node--tw-shell">
+              <p class="wxh-eval-tw-line" id="wxh-eval-tw-conclusion">
+                <span class="wxh-eval-tw-part" id="wxh-tw-pre"></span><span class="wxh-eval-tw-line__emphasis"><span class="wxh-eval-tw-part" id="wxh-tw-mid"></span></span><span class="wxh-eval-tw-part" id="wxh-tw-suf"></span><span class="wxh-eval-tw-caret" id="wxh-tw-caret" aria-hidden="true"></span>
+              </p>
+            </div>
+
+            <div class="wxh-eval-radial wxh-eval-stream-node wxh-eval-stream-node--radial wxh-eval-radial--dim-stagger wxh-dim-reveal-0" aria-label="五维分析">
+              <div class="wxh-eval-radial-stage">
+              <div class="wxh-eval-connectors" aria-hidden="true">
+                <div class="wxh-eval-conn" id="wxh-eval-conn-dim-1">
+                  <div class="wxh-eval-conn-seg wxh-eval-conn-seg-a" id="wxh-conn-seg-dim-1-a"></div>
+                  <div class="wxh-eval-conn-seg wxh-eval-conn-seg-b" id="wxh-conn-seg-dim-1-b"></div>
+                </div>
+                <div class="wxh-eval-conn" id="wxh-eval-conn-dim-2">
+                  <div class="wxh-eval-conn-seg wxh-eval-conn-seg-a" id="wxh-conn-seg-dim-2-a"></div>
+                  <div class="wxh-eval-conn-seg wxh-eval-conn-seg-b" id="wxh-conn-seg-dim-2-b"></div>
+                </div>
+                <div class="wxh-eval-conn" id="wxh-eval-conn-dim-3">
+                  <div class="wxh-eval-conn-seg wxh-eval-conn-seg-a" id="wxh-conn-seg-dim-3-a"></div>
+                  <div class="wxh-eval-conn-seg wxh-eval-conn-seg-b" id="wxh-conn-seg-dim-3-b"></div>
+                </div>
+                <div class="wxh-eval-conn" id="wxh-eval-conn-dim-4">
+                  <div class="wxh-eval-conn-seg wxh-eval-conn-seg-a" id="wxh-conn-seg-dim-4-a"></div>
+                  <div class="wxh-eval-conn-seg wxh-eval-conn-seg-b" id="wxh-conn-seg-dim-4-b"></div>
+                </div>
+                <div class="wxh-eval-conn" id="wxh-eval-conn-dim-5">
+                  <div class="wxh-eval-conn-seg wxh-eval-conn-seg-a" id="wxh-conn-seg-dim-5-a"></div>
+                  <div class="wxh-eval-conn-seg wxh-eval-conn-seg-b" id="wxh-conn-seg-dim-5-b"></div>
+                </div>
+              </div>
+
+              <div class="wxh-eval-radial-hub">
+                <div class="wxh-eval-ring-wrap">
+                  <div class="wxh-eval-pie-disk" aria-hidden="true"></div>
+                  <div class="wxh-eval-pie-sector-marks" aria-hidden="true">
+                    <span class="wxh-eval-pie-mark wxh-eval-pie-mark--1" aria-hidden="true"></span>
+                    <span class="wxh-eval-pie-mark wxh-eval-pie-mark--2" aria-hidden="true"></span>
+                    <span class="wxh-eval-pie-mark wxh-eval-pie-mark--3" aria-hidden="true"></span>
+                    <span class="wxh-eval-pie-mark wxh-eval-pie-mark--4" aria-hidden="true"></span>
+                    <span class="wxh-eval-pie-mark wxh-eval-pie-mark--5" aria-hidden="true"></span>
+                  </div>
+                  <div class="wxh-eval-pie-center">
+                    <p class="wxh-eval-pie-core-label">五维分析模型</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="wxh-eval-dim-pos wxh-eval-dim-pos--1">
+                <div class="wxh-eval-dim-inner">
+                  <span class="wxh-eval-turn-point wxh-eval-turn-point--right" id="wxh-turn-point-dim-1" aria-hidden="true"></span>
+                  <div class="wxh-eval-dim-copy">
+                    <div class="wxh-eval-dim-head">
+                      <span class="wxh-eval-checkico" aria-hidden="true">✓</span>
+                      <p class="wxh-eval-spoke-title">投保门槛</p>
+                    </div>
+                    <p class="wxh-eval-spoke-sub">带病可投👍👍👍</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="wxh-eval-dim-pos wxh-eval-dim-pos--2">
+                <div class="wxh-eval-dim-inner">
+                  <span class="wxh-eval-turn-point wxh-eval-turn-point--left" id="wxh-turn-point-dim-2" aria-hidden="true"></span>
+                  <div class="wxh-eval-dim-copy">
+                    <div class="wxh-eval-dim-head">
+                      <span class="wxh-eval-checkico" aria-hidden="true">✓</span>
+                      <p class="wxh-eval-spoke-title">理赔门槛</p>
+                    </div>
+                    <p class="wxh-eval-spoke-sub">0 免赔，1 元就赔👍</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="wxh-eval-dim-pos wxh-eval-dim-pos--3">
+                <div class="wxh-eval-dim-inner">
+                  <div class="wxh-eval-dim-copy">
+                    <div class="wxh-eval-dim-head">
+                      <span class="wxh-eval-checkico" aria-hidden="true">✓</span>
+                      <p class="wxh-eval-spoke-title">购买价格</p>
+                    </div>
+                    <p class="wxh-eval-spoke-sub">每月 58 元起</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="wxh-eval-dim-pos wxh-eval-dim-pos--4">
+                <div class="wxh-eval-dim-inner">
+                  <span class="wxh-eval-turn-point wxh-eval-turn-point--left" id="wxh-turn-point-dim-4" aria-hidden="true"></span>
+                  <div class="wxh-eval-dim-copy">
+                    <div class="wxh-eval-dim-head">
+                      <span class="wxh-eval-checkico" aria-hidden="true">✓</span>
+                      <p class="wxh-eval-spoke-title">保险金额</p>
+                    </div>
+                    <p class="wxh-eval-spoke-sub">500 万</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="wxh-eval-dim-pos wxh-eval-dim-pos--5">
+                <div class="wxh-eval-dim-inner">
+                  <span class="wxh-eval-turn-point wxh-eval-turn-point--right" id="wxh-turn-point-dim-5" aria-hidden="true"></span>
+                  <div class="wxh-eval-dim-copy">
+                    <div class="wxh-eval-dim-head">
+                      <span class="wxh-eval-checkico" aria-hidden="true">✓</span>
+                      <p class="wxh-eval-spoke-title">保障范围</p>
+                    </div>
+                    <p class="wxh-eval-spoke-sub">大病、小病、意外</p>
+                  </div>
+                </div>
+              </div>
+              </div>
+            </div>
+
+            <div class="wxh-eval-highlights-wrap">
+              <div id="wxh-eval-highlight-1" class="wxh-eval-highlight-card wxh-eval-stream-node wxh-eval-stream-node--after-radial">
+                <h4 class="wxh-eval-highlight-card__title"><span class="wxh-eval-highlight-card__icon" aria-hidden="true">👍</span><span id="wxh-tw-h1"></span></h4>
+                <p class="wxh-eval-highlight-card__body"><span id="wxh-tw-b1"></span></p>
+              </div>
+              <div id="wxh-eval-highlight-2" class="wxh-eval-highlight-card wxh-eval-highlight-card--2 wxh-eval-stream-node wxh-eval-stream-node--after-radial">
+                <h4 class="wxh-eval-highlight-card__title"><span class="wxh-eval-highlight-card__icon" aria-hidden="true">👍</span><span id="wxh-tw-h2"></span></h4>
+                <p class="wxh-eval-highlight-card__body"><span id="wxh-tw-b2"></span></p>
+              </div>
+            </div>
+
+            <p class="wxh-eval-stream-node wxh-eval-stream-node--foot">
+              <span id="wxh-tw-foot"></span>
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+
+      (function () {
+
+        var wxhRuntimeStyleEl = document.getElementById("wxh-eval-css");
+        var wxhStaticCssText = wxhRuntimeStyleEl ? wxhRuntimeStyleEl.textContent : "";
+        var wxhRuntimeRules = [];
+
+        function wxhClearRuntimeRules() {
+          wxhRuntimeRules = [];
+        }
+
+        function wxhAddRuntimeRule(selector, declarations) {
+          wxhRuntimeRules.push(selector + "{" + declarations + "}");
+        }
+
+        function wxhFlushRuntimeRules() {
+          if (!wxhRuntimeStyleEl) return;
+          var runtimeBlock = wxhRuntimeRules.length ? "\n/* runtime */\n" + wxhRuntimeRules.join("\n") : "";
+          wxhRuntimeStyleEl.textContent = wxhStaticCssText + runtimeBlock;
+        }
+
+        var vb = 360;
+        var borderLeft = 14;
+        var borderRight = 346;
+
+        function wxhPositionTurnPoint(inner, sub, turn) {
+          var innerRect = inner.getBoundingClientRect();
+          var subRect = sub.getBoundingClientRect();
+          if (!turn.id) return;
+          var topPx = subRect.bottom - innerRect.top + 10;
+          wxhAddRuntimeRule(
+            "#" + turn.id,
+            "top:" + topPx + "px"
+          );
+        }
+
+        function wxhVbToPx(vbCoord, size) {
+          return (vbCoord / vb) * size;
+        }
+
+        function wxhSetLineSeg(el, x1, y1, x2, y2) {
+          if (!el) return;
+          if (!el.id) return;
+          var dx = x2 - x1;
+          var dy = y2 - y1;
+          var len = Math.sqrt(dx * dx + dy * dy);
+          var sel = "#" + el.id;
+          if (len < 0.5) {
+            wxhAddRuntimeRule(sel, "display:none");
+            el.classList.remove("wxh-is-visible");
+            return;
+          }
+          el.classList.add("wxh-is-visible");
+          var ang = (Math.atan2(dy, dx) * 180) / Math.PI;
+          wxhAddRuntimeRule(
+            sel,
+            "display:block;left:" + x1 + "px;top:" + (y1 - 0.6) + "px;width:" + len + "px;transform:rotate(" + ang + "deg)"
+          );
+        }
+
+        function wxhFanPointFromHub(layer, hub, angleCwFromNorthDeg, radiusFraction) {
+          var s = layer.getBoundingClientRect();
+          var h = hub.getBoundingClientRect();
+          if (s.width < 1 || s.height < 1) return null;
+          var cxPx = h.left + h.width / 2 - s.left;
+          var cyPx = h.top + h.height / 2 - s.top;
+          var rf = radiusFraction == null ? 56 / 74 : radiusFraction;
+          var rPx = (h.height / 2) * rf;
+          var rad = (angleCwFromNorthDeg * Math.PI) / 180;
+          var fxPx = cxPx + rPx * Math.sin(rad);
+          var fyPx = cyPx - rPx * Math.cos(rad);
+          return {
+            fx: (fxPx / s.width) * vb,
+            fy: (fyPx / s.height) * vb,
+          };
+        }
+
+        function wxhUpdateDimConnector(cfg, dFanY) {
+          var radial = document.querySelector(".wxh-eval-radial");
+          var layer = radial && radial.querySelector(".wxh-eval-connectors");
+          var conn = document.getElementById(cfg.connId);
+          var root = document.querySelector(cfg.rootSel);
+          if (!radial || !layer || !conn || !root) return;
+          var segA = conn.querySelector(".wxh-eval-conn-seg-a");
+          var segB = conn.querySelector(".wxh-eval-conn-seg-b");
+          if (!segA || !segB) return;
+          var turn = root.querySelector(".wxh-eval-turn-point");
+          var inner = root.querySelector(".wxh-eval-dim-inner");
+          var sub = root.querySelector(".wxh-eval-spoke-sub");
+          if (!turn || !inner || !sub) return;
+          wxhPositionTurnPoint(inner, sub, turn);
+          var s = layer.getBoundingClientRect();
+          var t = turn.getBoundingClientRect();
+          var txPx = t.left + t.width / 2 - s.left;
+          var tyPx = t.top + t.height / 2 - s.top;
+          if (s.width < 1 || s.height < 1) return;
+          var tx = (txPx / s.width) * vb;
+          var ty = (tyPx / s.height) * vb;
+          var endX = cfg.mirror ? borderRight : borderLeft;
+          var fx;
+          var fy;
+          if (cfg.fanAngle != null) {
+            var hub = radial.querySelector(".wxh-eval-radial-hub");
+            if (!hub) return;
+            var p = wxhFanPointFromHub(layer, hub, cfg.fanAngle, cfg.fanRadiusFraction);
+            if (!p) return;
+            fx = p.fx;
+            fy = p.fy;
+          } else {
+            fx = cfg.fanX;
+            fy = cfg.fanY + dFanY;
+          }
+          var x1 = wxhVbToPx(fx, s.width);
+          var y1 = wxhVbToPx(fy, s.height);
+          var x2 = wxhVbToPx(tx, s.width);
+          var y2 = wxhVbToPx(ty, s.height);
+          var x3 = wxhVbToPx(endX, s.width);
+          var y3 = y2;
+          wxhSetLineSeg(segA, x1, y1, x2, y2);
+          wxhSetLineSeg(segB, x2, y2, x3, y3);
+        }
+
+        function wxhUpdateDim3Connector() {
+          var radial = document.querySelector(".wxh-eval-radial");
+          var layer = radial && radial.querySelector(".wxh-eval-connectors");
+          var conn = document.getElementById("wxh-eval-conn-dim-3");
+          if (!radial || !layer || !conn) return;
+          var segA = conn.querySelector(".wxh-eval-conn-seg-a");
+          var segB = conn.querySelector(".wxh-eval-conn-seg-b");
+          var s = layer.getBoundingClientRect();
+          if (s.width < 1 || s.height < 1) return;
+          var x = wxhVbToPx(180, s.width);
+          var y246 = wxhVbToPx(246, s.height);
+          var y268 = wxhVbToPx(268, s.height);
+          var y298 = wxhVbToPx(298, s.height);
+          wxhSetLineSeg(segA, x, y246, x, y268);
+          wxhSetLineSeg(segB, x, y268, x, y298);
+        }
+
+        function wxhUpdateAllConnectors() {
+          wxhClearRuntimeRules();
+          var radial = document.querySelector(".wxh-eval-radial");
+          var dFanY = 0;
+          wxhUpdateDim3Connector();
+          wxhUpdateDimConnector(
+            {
+              rootSel: ".wxh-eval-dim-pos--1",
+              connId: "wxh-eval-conn-dim-1",
+              fanX: 134,
+              fanY: 126,
+              mirror: false,
+            },
+            dFanY
+          );
+          wxhUpdateDimConnector(
+            {
+              rootSel: ".wxh-eval-dim-pos--2",
+              connId: "wxh-eval-conn-dim-2",
+              fanX: 234,
+              fanY: 124,
+              mirror: true,
+            },
+            dFanY
+          );
+          wxhUpdateDimConnector(
+            {
+              rootSel: ".wxh-eval-dim-pos--4",
+              connId: "wxh-eval-conn-dim-4",
+              fanAngle: 135,
+              mirror: true,
+            },
+            dFanY
+          );
+          wxhUpdateDimConnector(
+            {
+              rootSel: ".wxh-eval-dim-pos--5",
+              connId: "wxh-eval-conn-dim-5",
+              fanAngle: 225,
+              mirror: false,
+            },
+            dFanY
+          );
+          wxhFlushRuntimeRules();
+        }
+
+        window.wxhEvalUpdateAllConnectors = wxhUpdateAllConnectors;
+
+        function wxhParseCssTimeMs(raw) {
+          if (raw == null) return 0;
+          var s = String(raw).trim();
+          if (!s) return 0;
+          var n = parseFloat(s);
+          if (/ms$/i.test(s)) return Math.round(n);
+          if (/s$/i.test(s)) return Math.round(n * 1000);
+          return Math.round(n);
+        }
+
+        function wxhSetDimReveal(radial, step) {
+          var i;
+          for (i = 0; i <= 5; i++) {
+            radial.classList.remove("wxh-dim-reveal-" + i);
+          }
+          radial.classList.add("wxh-dim-reveal-" + step);
+        }
+
+        /** 五维按 1→2→4→3→5 节拍显示；全部完成后回调 onComplete */
+        window.wxhEvalStartDimStagger = function (onComplete) {
+          var radial = document.querySelector(".wxh-eval-radial--dim-stagger");
+          if (!radial) {
+            if (onComplete) onComplete();
+            return;
+          }
+          var transitionMs = 420;
+          var gap = 440;
+          var fn = wxhUpdateAllConnectors;
+
+          function finish() {
+            requestAnimationFrame(fn);
+            if (onComplete) onComplete();
+          }
+
+          if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            wxhSetDimReveal(radial, 5);
+            finish();
+            return;
+          }
+
+          for (var i = 0; i < 5; i++) {
+            (function (step, at) {
+              setTimeout(function () {
+                wxhSetDimReveal(radial, step);
+                requestAnimationFrame(fn);
+                if (step === 5) {
+                  setTimeout(finish, transitionMs);
+                }
+              }, at);
+            })(i + 1, i * gap);
+          }
+        };
+
+        wxhUpdateAllConnectors();
+        window.addEventListener("resize", wxhUpdateAllConnectors);
+        var radialEl = document.querySelector(".wxh-eval-radial");
+        var radialStageEl = radialEl && radialEl.querySelector(".wxh-eval-radial-stage");
+        if (typeof ResizeObserver !== "undefined" && radialStageEl) {
+          new ResizeObserver(wxhUpdateAllConnectors).observe(radialStageEl);
+        }
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(wxhUpdateAllConnectors);
+        }
+      })();
+    
+
+      (function () {
+        var wxhTw = {
+          pre: "已帮你对这款产品做了全面分析，",
+          mid: "整体表现优异",
+          suf: "！",
+          h1: "亮点一：带病可投保",
+          b1:
+            "行业内绝大部分保险产品都要求健康告知，三高、糖尿病、结节等既往症人群都被拒之门外。但这类人群恰恰是发病风险高，最需要保障的。这款产品非常好的解决了这个问题，带病也可投保，不需要体检，不需要健康告知就可以投保",
+          h2: "亮点二：0 免赔",
+          b2:
+            "行业内很多保险产品都是1万免赔额，住院就算花了大几千元，也一分钱都报不了。但中老年人小病小痛花几千元时常态，这种场景是需要被覆盖的。这款产品是0免赔的，一些大几千的住院费就可以报销，就算小病最后花几十元，也都可以报销的",
+          foot: "智能测评由 AI 生成，具体以保险条款及保单约定为准。",
+        };
+
+        function wxhGetEl(id) {
+          return document.getElementById(id);
+        }
+
+        function wxhHideCaret() {
+          var c = document.getElementById("wxh-tw-caret");
+          if (c) c.classList.add("wxh-eval-tw-caret--off");
+        }
+
+        function wxhTypeChars(el, text, intervalMs, done) {
+          if (!el) {
+            if (done) done();
+            return;
+          }
+          var i = 0;
+          el.textContent = "";
+          function tick() {
+            if (i >= text.length) {
+              if (done) done();
+              return;
+            }
+            el.textContent += text.charAt(i++);
+            setTimeout(tick, intervalMs);
+          }
+          tick();
+        }
+
+        function wxhFillConclusion() {
+          if (wxhGetEl("wxh-tw-pre")) wxhGetEl("wxh-tw-pre").textContent = wxhTw.pre;
+          if (wxhGetEl("wxh-tw-mid")) wxhGetEl("wxh-tw-mid").textContent = wxhTw.mid;
+          if (wxhGetEl("wxh-tw-suf")) wxhGetEl("wxh-tw-suf").textContent = wxhTw.suf;
+          wxhHideCaret();
+        }
+
+        function wxhFillHighlightsOnly() {
+          if (wxhGetEl("wxh-tw-h1")) wxhGetEl("wxh-tw-h1").textContent = wxhTw.h1;
+          if (wxhGetEl("wxh-tw-b1")) wxhGetEl("wxh-tw-b1").textContent = wxhTw.b1;
+          if (wxhGetEl("wxh-tw-h2")) wxhGetEl("wxh-tw-h2").textContent = wxhTw.h2;
+          if (wxhGetEl("wxh-tw-b2")) wxhGetEl("wxh-tw-b2").textContent = wxhTw.b2;
+          if (wxhGetEl("wxh-tw-foot")) wxhGetEl("wxh-tw-foot").textContent = wxhTw.foot;
+        }
+
+        function wxhStartRadialAfterConclusion() {
+          var section = document.querySelector(".wxh-eval-module");
+          if (section) section.classList.add("wxh-eval-stream--radial-ready");
+          var bump = window.wxhEvalUpdateAllConnectors;
+          if (typeof bump === "function") requestAnimationFrame(bump);
+          if (typeof window.wxhEvalStartDimStagger === "function") {
+            window.wxhEvalStartDimStagger(function () {
+              if (typeof window.wxhEvalStartHighlightsTypewriter === "function") {
+                window.wxhEvalStartHighlightsTypewriter();
+              }
+            });
+          }
+        }
+
+        window.wxhEvalOnConclusionDone = wxhStartRadialAfterConclusion;
+
+        function wxhStartHighlight2Typewriter() {
+          var section = document.querySelector(".wxh-eval-module");
+          if (section) section.classList.add("wxh-eval-stream--highlight-2-ready");
+          setTimeout(function () {
+            wxhTypeChars(wxhGetEl("wxh-tw-h2"), wxhTw.h2, 28, function () {
+              setTimeout(function () {
+                wxhTypeChars(wxhGetEl("wxh-tw-b2"), wxhTw.b2, 15, function () {
+                  if (section) section.classList.add("wxh-eval-stream--foot-ready");
+                  setTimeout(function () {
+                    wxhTypeChars(wxhGetEl("wxh-tw-foot"), wxhTw.foot, 28, function () {
+                      var fn = window.wxhEvalUpdateAllConnectors;
+                      if (typeof fn === "function") requestAnimationFrame(fn);
+                    });
+                  }, 140);
+                });
+              }, 140);
+            });
+          }, 280);
+        }
+
+        function wxhStartHighlightsTypewriter() {
+          var section = document.querySelector(".wxh-eval-module");
+          if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            if (section) {
+              section.classList.add("wxh-eval-stream--highlights-ready");
+              section.classList.add("wxh-eval-stream--highlight-2-ready");
+              section.classList.add("wxh-eval-stream--foot-ready");
+            }
+            wxhFillHighlightsOnly();
+            return;
+          }
+          if (section) section.classList.add("wxh-eval-stream--highlights-ready");
+          setTimeout(function () {
+            wxhTypeChars(wxhGetEl("wxh-tw-h1"), wxhTw.h1, 28, function () {
+              setTimeout(function () {
+                wxhTypeChars(wxhGetEl("wxh-tw-b1"), wxhTw.b1, 15, wxhStartHighlight2Typewriter);
+              }, 140);
+            });
+          }, 280);
+        }
+
+        window.wxhEvalStartHighlightsTypewriter = wxhStartHighlightsTypewriter;
+
+        window.wxhEvalStartTypewriter = function () {
+          if (window.__wxhEvalTwStarted) return;
+          window.__wxhEvalTwStarted = true;
+
+          if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            wxhFillConclusion();
+            wxhStartRadialAfterConclusion();
+            return;
+          }
+
+          requestAnimationFrame(function () {
+            wxhTypeChars(wxhGetEl("wxh-tw-pre"), wxhTw.pre, 34, function () {
+              wxhTypeChars(wxhGetEl("wxh-tw-mid"), wxhTw.mid, 34, function () {
+                wxhTypeChars(wxhGetEl("wxh-tw-suf"), wxhTw.suf, 26, function () {
+                  wxhHideCaret();
+                  wxhStartRadialAfterConclusion();
+                });
+              });
+            });
+          });
+        };
+      })();
+    
+
+      (function () {
+        var section = document.querySelector(".wxh-eval-module");
+        if (!section) return;
+
+        function wxhSyncReducedMotion() {
+          if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            section.classList.add("wxh-is-reduced-motion");
+          } else {
+            section.classList.remove("wxh-is-reduced-motion");
+          }
+        }
+        wxhSyncReducedMotion();
+
+        function wxhBumpConnectors() {
+          var fn = window.wxhEvalUpdateAllConnectors;
+          if (typeof fn !== "function") return;
+          requestAnimationFrame(fn);
+          setTimeout(fn, 1100);
+          setTimeout(fn, 2100);
+          setTimeout(fn, 3100);
+          setTimeout(fn, 4100);
+          setTimeout(fn, 5200);
+        }
+
+        function wxhReveal() {
+          if (section.classList.contains("wxh-eval-stream--revealed")) return;
+          section.classList.remove("wxh-eval-stream--pending");
+          section.classList.add("wxh-eval-stream--revealed");
+          wxhBumpConnectors();
+          if (typeof window.wxhEvalStartTypewriter === "function") {
+            window.wxhEvalStartTypewriter();
+          }
+        }
+
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          wxhReveal();
+          return;
+        }
+
+        if (typeof IntersectionObserver === "undefined") {
+          wxhReveal();
+          return;
+        }
+
+        var io = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (e) {
+              if (!e.isIntersecting) return;
+              io.disconnect();
+              requestAnimationFrame(function () {
+                wxhReveal();
+              });
+            });
+          },
+          { root: null, rootMargin: "100px 0px 120px 0px", threshold: 0.02 }
+        );
+        io.observe(section);
+      })();
+    
+    </script>
+  </body>
+</html>
